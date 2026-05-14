@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Monitoramento do Sistema | CSV IA BPx{% endblock %}
+{% block page_title %}Monitoramento do Sistema{% endblock %}
+
+{% block content %}
+  <section class="system-hero mb-4">
+    <div>
+      <p class="eyebrow mb-1">Sistema</p>
+      <h3 class="mb-2">{{ system.name }} <span class="text-body-secondary">v{{ system.version }}</span></h3>
+      <p class="mb-0">Registre medicoes de rotina e compare automaticamente com a baseline aprovada.</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge text-bg-dark">{{ system.bpx_criticality|upper }}</span>
+      <span class="badge text-bg-secondary">Alertas abertos: {{ system.active_alerts }}</span>
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-5">
+      <form method="post" class="panel-card h-100">
+        <p class="eyebrow">Nova medicao</p>
+        <div class="mb-3">
+          <label class="form-label" for="metric_name">Metrica</label>
+          <input class="form-control" id="metric_name" name="metric_name" value="{{ system.active_baseline.metric_name if system.active_baseline else '' }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="observed_value">Valor observado</label>
+          <input class="form-control" id="observed_value" name="observed_value" type="number" min="0" step="0.01" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="reviewer_notes">Observacoes</label>
+          <textarea class="form-control" id="reviewer_notes" name="reviewer_notes" rows="4"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Registrar medicao</button>
+      </form>
+    </div>
+    <div class="col-lg-7">
+      <div class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Historico operacional</h3>
+          <a href="{{ url_for('inventory.detail_system', system_id=system.id) }}">Voltar ao sistema</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Metrica</th>
+                <th>Observado</th>
+                <th>Baseline</th>
+                <th>Limiar</th>
+                <th>Desvio</th>
+                <th>Conclusao</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for record in records %}
+                <tr>
+                  <td>{{ record.metric_name }}</td>
+                  <td>{{ '%.2f'|format(record.observed_value) }}</td>
+                  <td>{{ '%.2f'|format(record.baseline_value) }}</td>
+                  <td>{{ '%.2f'|format(record.threshold_value) }}</td>
+                  <td>{{ '%.2f'|format(record.deviation_percent) }}%</td>
+                  <td>{{ record.conclusion_label }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="6" class="text-body-secondary">Nenhuma medicao registrada para este sistema.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

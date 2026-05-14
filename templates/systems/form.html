@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Novo Sistema | CSV IA BPx{% endblock %}
+{% block page_title %}Cadastro de Sistema{% endblock %}
+
+{% block content %}
+  <form method="post" class="row g-4" id="system-form">
+    <div class="col-lg-8">
+      <section class="panel-card mb-4">
+        <p class="eyebrow">Identificacao</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="name">Nome do sistema</label>
+            <input class="form-control" id="name" name="name" required value="{{ form_data.name }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="version">Versao</label>
+            <input class="form-control" id="version" name="version" required value="{{ form_data.version }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="owner">Dono</label>
+            <input class="form-control" id="owner" name="owner" required value="{{ form_data.owner }}">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card mb-4">
+        <p class="eyebrow">Classificacao</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="algorithm_type">Tipo de algoritmo</label>
+            <select class="form-select" id="algorithm_type" name="algorithm_type">
+              {% for value, label in algorithm_options %}
+                <option value="{{ value }}" {% if form_data.algorithm_type == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="output_nature">Natureza da saida</label>
+            <select class="form-select" id="output_nature" name="output_nature">
+              {% for value, label in output_options %}
+                <option value="{{ value }}" {% if form_data.output_nature == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="bpx_criticality">Criticidade BPx</label>
+            <select class="form-select" id="bpx_criticality" name="bpx_criticality">
+              {% for value, label in criticality_options %}
+                <option value="{{ value }}" {% if form_data.bpx_criticality == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="autonomy_level">Autonomia</label>
+            <select class="form-select" id="autonomy_level" name="autonomy_level">
+              {% for value, label in autonomy_options %}
+                <option value="{{ value }}" {% if form_data.autonomy_level == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card mb-4">
+        <p class="eyebrow">Uso pretendido</p>
+        <div class="mb-3">
+          <label class="form-label" for="intended_use">Descricao do processo</label>
+          <textarea class="form-control" id="intended_use" name="intended_use" rows="4" required>{{ form_data.intended_use }}</textarea>
+        </div>
+        <div>
+          <label class="form-label" for="limitations">Limitacoes e entradas invalidas</label>
+          <textarea class="form-control" id="limitations" name="limitations" rows="4" required>{{ form_data.limitations }}</textarea>
+        </div>
+      </section>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Salvar sistema</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('inventory.list_systems') }}">Cancelar</a>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="panel-card sticky-panel">
+        <p class="eyebrow">Resumo regulatorio</p>
+        <h3 class="section-title">Validacoes iniciais</h3>
+        <ul class="compliance-list" id="compliance-hints">
+          <li>LLM exige human-in-the-loop.</li>
+          <li>BPx alto com saida probabilistica exige revisao humana.</li>
+          <li>O status inicial sera calculado no backend.</li>
+        </ul>
+        <div class="alert alert-warning mb-0 d-none" id="compliance-warning"></div>
+      </aside>
+    </div>
+  </form>
+{% endblock %}

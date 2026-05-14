@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Nova FMEA | CSV IA BPx{% endblock %}
+{% block page_title %}Nova Analise FMEA{% endblock %}
+
+{% block content %}
+  <section class="system-hero mb-4">
+    <div>
+      <p class="eyebrow mb-1">Sistema</p>
+      <h3 class="mb-2">{{ system.name }} <span class="text-body-secondary">v{{ system.version }}</span></h3>
+      <p class="mb-0">Registre o risco, sua causa raiz, os controles atuais e a mitigacao planejada.</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge text-bg-dark">{{ system.bpx_criticality|upper }}</span>
+    </div>
+  </section>
+
+  <form method="post" class="row g-4" id="fmea-form">
+    <div class="col-lg-8">
+      <section class="panel-card mb-4">
+        <div class="mb-3">
+          <label class="form-label" for="failure_mode">Modo de falha</label>
+          <select class="form-select" id="failure_mode" name="failure_mode">
+            {% for value, label in failure_mode_options %}
+              <option value="{{ value }}" {% if form_data.failure_mode == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="effect_description">Efeito</label>
+          <textarea class="form-control" id="effect_description" name="effect_description" rows="3" required>{{ form_data.effect_description }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="cause_description">Causa raiz</label>
+          <textarea class="form-control" id="cause_description" name="cause_description" rows="3" required>{{ form_data.cause_description }}</textarea>
+        </div>
+        <div class="mb-0">
+          <label class="form-label" for="current_controls">Controles atuais</label>
+          <textarea class="form-control" id="current_controls" name="current_controls" rows="3" required>{{ form_data.current_controls }}</textarea>
+        </div>
+      </section>
+
+      <section class="panel-card mb-4">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="severity">Severidade</label>
+            <input class="form-control fmea-score" id="severity" name="severity" type="number" min="1" max="10" value="{{ form_data.severity }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="probability">Probabilidade</label>
+            <input class="form-control fmea-score" id="probability" name="probability" type="number" min="1" max="10" value="{{ form_data.probability }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="detectability">Detectabilidade</label>
+            <input class="form-control fmea-score" id="detectability" name="detectability" type="number" min="1" max="10" value="{{ form_data.detectability }}" required>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="mb-3">
+          <label class="form-label" for="decision">Decisao do avaliador</label>
+          <input class="form-control" id="decision" name="decision" value="{{ form_data.decision }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="mitigation_actions">Acoes de mitigacao</label>
+          <textarea class="form-control" id="mitigation_actions" name="mitigation_actions" rows="4" required>{{ form_data.mitigation_actions }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="xai_evidence_summary">Resumo de evidencia XAI documental</label>
+          <textarea class="form-control" id="xai_evidence_summary" name="xai_evidence_summary" rows="3">{{ form_data.xai_evidence_summary or '' }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="status">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="open" {% if form_data.status == 'open' %}selected{% endif %}>Aberto</option>
+            <option value="mitigating" {% if form_data.status == 'mitigating' %}selected{% endif %}>Mitigando</option>
+            <option value="accepted" {% if form_data.status == 'accepted' %}selected{% endif %}>Aceito</option>
+            <option value="closed" {% if form_data.status == 'closed' %}selected{% endif %}>Fechado</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Salvar analise FMEA</button>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <aside class="panel-card sticky-panel">
+        <p class="eyebrow">Resumo do risco</p>
+        <h3 class="section-title">RPN preliminar</h3>
+        <p class="display-6 mb-2" id="fmea-rpn-preview">{{ preview_rpn }}</p>
+        <p class="mb-3">Classe: <strong id="fmea-risk-class">{{ preview_risk_class }}</strong></p>
+        <p class="text-body-secondary mb-0">A classificacao oficial e recalculada no backend ao salvar o registro.</p>
+      </aside>
+    </div>
+  </form>
+{% endblock %}

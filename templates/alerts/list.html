@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Alertas | CSV IA BPx{% endblock %}
+{% block page_title %}Alertas e Drift{% endblock %}
+
+{% block content %}
+  <section class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="section-title mb-0">Fila de alertas</h3>
+      <a href="{{ url_for('monitoring.monitoring_dashboard') }}">Abrir monitoramento</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Sistema</th>
+            <th>Severidade</th>
+            <th>Titulo</th>
+            <th>Status</th>
+            <th>Acao recomendada</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.system.name }}</td>
+              <td>{{ item.severity_label }}</td>
+              <td>{{ item.title }}</td>
+              <td>{{ item.status_label }}</td>
+              <td>{{ item.recommended_action }}</td>
+              <td>{{ item.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-body-secondary">Sem alertas ainda. Esta area exibira desvios de baseline e investigacoes em aberto.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

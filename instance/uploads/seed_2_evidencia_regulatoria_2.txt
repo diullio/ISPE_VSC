@@ -1,0 +1,3 @@
+Evidencia simulada para Deviation Triage Copilot
+Tecnica: shap
+Titulo: Evidencia regulatoria 2

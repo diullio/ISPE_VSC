@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}FMEA {{ item.id }} | CSV IA BPx{% endblock %}
+{% block page_title %}Detalhe da Analise FMEA{% endblock %}
+
+{% block content %}
+  <section class="system-hero mb-4">
+    <div>
+      <p class="eyebrow mb-1">Sistema</p>
+      <h3 class="mb-2">{{ item.system.name }} <span class="text-body-secondary">v{{ item.system.version }}</span></h3>
+      <p class="mb-0">Modo de falha: {{ item.failure_mode }}</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge text-bg-dark">RPN {{ item.rpn }}</span>
+      <span class="badge text-bg-secondary">{{ item.risk_class_label }}</span>
+      <span class="badge text-bg-light">{{ item.status_label }}</span>
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel-card h-100">
+        <h3 class="section-title">Descricao do risco</h3>
+        <dl class="detail-grid">
+          <div>
+            <dt>Efeito</dt>
+            <dd>{{ item.effect_description }}</dd>
+          </div>
+          <div>
+            <dt>Causa raiz</dt>
+            <dd>{{ item.cause_description }}</dd>
+          </div>
+          <div>
+            <dt>Controles atuais</dt>
+            <dd>{{ item.current_controls }}</dd>
+          </div>
+          <div>
+            <dt>Mitigacao</dt>
+            <dd>{{ item.mitigation_actions }}</dd>
+          </div>
+          <div>
+            <dt>Decisao</dt>
+            <dd>{{ item.decision }}</dd>
+          </div>
+          <div>
+            <dt>XAI documental</dt>
+            <dd>{{ item.xai_evidence_summary or 'Nao informada' }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel-card h-100">
+        <h3 class="section-title">Pontuacao</h3>
+        <ul class="mb-3">
+          <li>Severidade: {{ item.severity }}</li>
+          <li>Probabilidade: {{ item.probability }}</li>
+          <li>Detectabilidade: {{ item.detectability }}</li>
+        </ul>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-primary" href="{{ url_for('fmea.list_system_fmea', system_id=item.system.id) }}">Voltar para FMEA</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('inventory.detail_system', system_id=item.system.id) }}">Voltar ao sistema</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

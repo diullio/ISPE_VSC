@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Auditoria | CSV IA BPx{% endblock %}
+{% block page_title %}Audit Trail{% endblock %}
+
+{% block content %}
+  <section class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="section-title mb-0">Trilha de auditoria</h3>
+      <span class="text-body-secondary">Ultimos 200 eventos</span>
+    </div>
+
+    <form class="row g-3 mb-4" method="get">
+      <div class="col-md-5">
+        <label class="form-label" for="system_id">Sistema</label>
+        <select class="form-select" id="system_id" name="system_id">
+          <option value="">Todos</option>
+          {% for system in systems %}
+            <option value="{{ system.id }}" {% if selected_system_id == system.id %}selected{% endif %}>{{ system.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="action">Acao</label>
+        <select class="form-select" id="action" name="action">
+          <option value="">Todas</option>
+          <option value="create" {% if selected_action == 'create' %}selected{% endif %}>Create</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+      </div>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Sistema</th>
+            <th>Entidade</th>
+            <th>Acao</th>
+            <th>Ator</th>
+            <th>Resumo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>{{ item.system.name if item.system else 'Global' }}</td>
+              <td>{{ item.entity_type }}</td>
+              <td>{{ item.action }}</td>
+              <td>{{ item.actor }}</td>
+              <td>{{ item.summary }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-body-secondary">Nenhum evento registrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

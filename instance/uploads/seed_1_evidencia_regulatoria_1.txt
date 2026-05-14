@@ -1,0 +1,3 @@
+Evidencia simulada para Vision Batch Review
+Tecnica: technical_opinion
+Titulo: Evidencia regulatoria 1

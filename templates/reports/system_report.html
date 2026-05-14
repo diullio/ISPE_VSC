@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Relatorio | {{ system.name }}{% endblock %}
+{% block page_title %}Relatorio Consolidado BPx{% endblock %}
+
+{% block content %}
+  <section class="d-flex justify-content-end gap-2 mb-3">
+    <a class="btn btn-outline-primary" href="{{ url_for('audit.system_report_document', system_id=system.id) }}" target="_blank">Preview HTML</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('audit.system_report_pdf', system_id=system.id) }}">Exportar PDF</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('xai.manage_evidences', system_id=system.id) }}">Abrir evidencias</a>
+  </section>
+
+  <section class="system-hero mb-4">
+    <div>
+      <p class="eyebrow mb-1">Sistema</p>
+      <h3 class="mb-2">{{ system.name }} <span class="text-body-secondary">v{{ system.version }}</span></h3>
+      <p class="mb-0">Dono: {{ system.owner }} | Status: {{ system.status_label }}</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge text-bg-dark">{{ system.bpx_criticality|upper }}</span>
+      <span class="badge text-bg-secondary">Riscos altos: {{ system.open_high_risks }}</span>
+      <span class="badge text-bg-light">Alertas: {{ system.active_alerts }}</span>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <p class="eyebrow">Uso pretendido</p>
+        <h3 class="section-title">Resumo regulatorio</h3>
+        <p><strong>Algoritmo:</strong> {{ system.algorithm_type }}</p>
+        <p><strong>Saida:</strong> {{ system.output_nature }}</p>
+        <p><strong>Autonomia:</strong> {{ system.autonomy_level }}</p>
+        <p><strong>Uso:</strong> {{ system.intended_use }}</p>
+        <p class="mb-0"><strong>Limitacoes:</strong> {{ system.limitations }}</p>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <p class="eyebrow">Baseline ativa</p>
+        <h3 class="section-title">Criterios de aceitacao</h3>
+        {% if baseline %}
+          <p><strong>Metrica:</strong> {{ baseline.metric_name }}</p>
+          <p><strong>Baseline:</strong> {{ '%.2f'|format(baseline.baseline_value) }}</p>
+          <p><strong>Limiar:</strong> {{ '%.2f'|format(baseline.threshold_value) }}</p>
+          <p><strong>Aprovador:</strong> {{ baseline.approved_by }}</p>
+          <p class="mb-0"><strong>Origem:</strong> {{ baseline.evidence_source }}</p>
+        {% else %}
+          <p class="text-body-secondary mb-0">Sem baseline cadastrada.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="section-title mb-0">Analises FMEA</h3>
+      <span>{{ fmea_items|length }} item(ns)</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Modo de falha</th>
+            <th>RPN</th>
+            <th>Classe</th>
+            <th>Status</th>
+            <th>Mitigacao</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in fmea_items %}
+            <tr>
+              <td>{{ item.failure_mode }}</td>
+              <td>{{ item.rpn }}</td>
+              <td>{{ item.risk_class_label }}</td>
+              <td>{{ item.status_label }}</td>
+              <td>{{ item.mitigation_actions }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-body-secondary">Nenhum item FMEA registrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Monitoramento</h3>
+          <span>{{ monitoring_records|length }} medicao(oes)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Metrica</th>
+                <th>Observado</th>
+                <th>Desvio</th>
+                <th>Conclusao</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for record in monitoring_records %}
+                <tr>
+                  <td>{{ record.metric_name }}</td>
+                  <td>{{ '%.2f'|format(record.observed_value) }}</td>
+                  <td>{{ '%.2f'|format(record.deviation_percent) }}%</td>
+                  <td>{{ record.conclusion_label }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="4" class="text-body-secondary">Sem medicoes registradas.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Alertas</h3>
+          <span>{{ alerts|length }} item(ns)</span>
+        </div>
+        <ul class="simple-list mb-0">
+          {% for alert in alerts %}
+            <li>
+              <strong>{{ alert.severity_label }} - {{ alert.title }}</strong>
+              <span>{{ alert.recommended_action }}</span>
+            </li>
+          {% else %}
+            <li class="text-body-secondary">Sem alertas para este sistema.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="section-title mb-0">Evidencias XAI documentais</h3>
+      <span>{{ evidences|length }} anexo(s)</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Titulo</th>
+            <th>Tecnica</th>
+            <th>Arquivo</th>
+            <th>Responsavel</th>
+            <th>Resumo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for evidence in evidences %}
+            <tr>
+              <td>{{ evidence.title }}</td>
+              <td>{{ evidence.technique_label }}</td>
+              <td><a href="{{ url_for('xai.download_evidence', evidence_id=evidence.id) }}">{{ evidence.original_filename }}</a></td>
+              <td>{{ evidence.uploaded_by }}</td>
+              <td>{{ evidence.summary or '-' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-body-secondary">Nenhuma evidencia anexada.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="section-title mb-0">Auditoria recente</h3>
+      <a href="{{ url_for('audit.audit_log', system_id=system.id) }}">Abrir trilha completa</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Entidade</th>
+            <th>Acao</th>
+            <th>Resumo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in audit_events %}
+            <tr>
+              <td>{{ event.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>{{ event.entity_type }}</td>
+              <td>{{ event.action }}</td>
+              <td>{{ event.summary }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="text-body-secondary">Nenhum evento de auditoria encontrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

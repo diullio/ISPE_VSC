@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Evidencias XAI | CSV IA BPx{% endblock %}
+{% block page_title %}Evidencias XAI Documentais{% endblock %}
+
+{% block content %}
+  <section class="system-hero mb-4">
+    <div>
+      <p class="eyebrow mb-1">Sistema</p>
+      <h3 class="mb-2">{{ system.name }} <span class="text-body-secondary">v{{ system.version }}</span></h3>
+      <p class="mb-0">Faça upload real de relatórios, heatmaps, pareceres técnicos e demais evidências documentais.</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge text-bg-dark">{{ system.bpx_criticality|upper }}</span>
+      <span class="badge text-bg-secondary">{{ evidences|length }} anexos</span>
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-5">
+      <form method="post" enctype="multipart/form-data" class="panel-card h-100">
+        <p class="eyebrow">Novo anexo</p>
+        <div class="mb-3">
+          <label class="form-label" for="title">Titulo</label>
+          <input class="form-control" id="title" name="title" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="technique">Tecnica</label>
+          <select class="form-select" id="technique" name="technique">
+            {% for value, label in technique_options %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="fmea_id">Item FMEA vinculado</label>
+          <select class="form-select" id="fmea_id" name="fmea_id">
+            <option value="">Sem vinculacao direta</option>
+            {% for item in fmea_items %}
+              <option value="{{ item.id }}">{{ item.failure_mode }} | RPN {{ item.rpn }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="uploaded_by">Responsavel pelo upload</label>
+          <input class="form-control" id="uploaded_by" name="uploaded_by" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="summary">Resumo</label>
+          <textarea class="form-control" id="summary" name="summary" rows="4"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="evidence_file">Arquivo</label>
+          <input class="form-control" id="evidence_file" name="evidence_file" type="file" required>
+          <div class="form-text">Formatos permitidos: PDF, PNG, JPG, TXT e DOCX.</div>
+        </div>
+        <button class="btn btn-primary" type="submit">Enviar evidencia</button>
+      </form>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Repositorio de evidencias</h3>
+          <a href="{{ url_for('audit.system_report', system_id=system.id) }}">Voltar ao relatorio</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Titulo</th>
+                <th>Tecnica</th>
+                <th>FMEA</th>
+                <th>Arquivo</th>
+                <th>Responsavel</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for evidence in evidences %}
+                <tr>
+                  <td>{{ evidence.title }}</td>
+                  <td>{{ evidence.technique_label }}</td>
+                  <td>{{ evidence.fmea_item.failure_mode if evidence.fmea_item else '-' }}</td>
+                  <td><a href="{{ url_for('xai.download_evidence', evidence_id=evidence.id) }}">{{ evidence.original_filename }}</a></td>
+                  <td>{{ evidence.uploaded_by }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-body-secondary">Nenhuma evidencia anexada ainda.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

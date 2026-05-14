@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | CSV IA BPx{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+  <section class="metric-grid mb-4">
+    <article class="metric-card">
+      <span>Sistemas cadastrados</span>
+      <strong>{{ metrics.systems_total }}</strong>
+    </article>
+    <article class="metric-card">
+      <span>Criticidade alta</span>
+      <strong>{{ metrics.critical_total }}</strong>
+    </article>
+    <article class="metric-card metric-card-alert">
+      <span>Bloqueados</span>
+      <strong>{{ metrics.blocked_total }}</strong>
+    </article>
+    <article class="metric-card">
+      <span>Com baseline</span>
+      <strong>{{ metrics.baseline_total }}</strong>
+    </article>
+    <article class="metric-card metric-card-alert">
+      <span>Riscos altos abertos</span>
+      <strong>{{ metrics.high_risk_total }}</strong>
+    </article>
+    <article class="metric-card">
+      <span>Alertas ativos</span>
+      <strong>{{ metrics.active_alert_total }}</strong>
+    </article>
+    <article class="metric-card">
+      <span>Em triagem</span>
+      <strong>{{ metrics.under_review_total }}</strong>
+    </article>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Ultimos sistemas</h3>
+          <a href="{{ url_for('inventory.list_systems') }}">Ver todos</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Versao</th>
+                <th>Criticidade</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for system in recent_systems %}
+                <tr>
+                  <td><a href="{{ url_for('inventory.detail_system', system_id=system.id) }}">{{ system.name }}</a></td>
+                  <td>{{ system.version }}</td>
+                  <td>{{ system.bpx_criticality|upper }}</td>
+                  <td>{{ system.status_label }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="4" class="text-body-secondary">Nenhum sistema cadastrado ainda.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Alertas recentes</h3>
+          <a href="{{ url_for('monitoring.alerts') }}">Abrir fila</a>
+        </div>
+        <ul class="simple-list mb-0">
+          {% for alert in recent_alerts %}
+            <li>
+              <strong>{{ alert.system.name }}</strong>
+              <span>{{ alert.title }}</span>
+            </li>
+          {% else %}
+            <li class="text-body-secondary">Nenhum alerta ativo registrado.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+{% endblock %}

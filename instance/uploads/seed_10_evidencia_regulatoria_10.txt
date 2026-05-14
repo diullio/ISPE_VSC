@@ -1,0 +1,3 @@
+Evidencia simulada para Pharma Doc Summarizer
+Tecnica: shap
+Titulo: Evidencia regulatoria 10

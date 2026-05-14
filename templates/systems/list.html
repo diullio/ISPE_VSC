@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Sistemas | CSV IA BPx{% endblock %}
+{% block page_title %}Inventario de Sistemas{% endblock %}
+
+{% block content %}
+  <section class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <p class="eyebrow mb-1">Model inventory</p>
+        <h3 class="section-title mb-0">Sistemas de IA cadastrados</h3>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('inventory.create_system') }}">Cadastrar sistema</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Versao</th>
+            <th>Tipo</th>
+            <th>Saida</th>
+            <th>Criticidade</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for system in systems %}
+            <tr>
+              <td>{{ system.name }}</td>
+              <td>{{ system.version }}</td>
+              <td>{{ system.algorithm_type }}</td>
+              <td>{{ system.output_nature }}</td>
+              <td>{{ system.bpx_criticality }}</td>
+              <td>{{ system.status_label }}</td>
+              <td class="text-end"><a href="{{ url_for('inventory.detail_system', system_id=system.id) }}">Abrir</a></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-body-secondary">Nenhum sistema cadastrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

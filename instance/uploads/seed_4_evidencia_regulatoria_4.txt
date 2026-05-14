@@ -1,0 +1,3 @@
+Evidencia simulada para Stability Signal Miner
+Tecnica: shap
+Titulo: Evidencia regulatoria 4

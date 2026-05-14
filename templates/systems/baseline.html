@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Baseline | CSV IA BPx{% endblock %}
+{% block page_title %}Baseline e Criterios de Aceitacao{% endblock %}
+
+{% block content %}
+  <section class="system-hero mb-4">
+    <div>
+      <p class="eyebrow mb-1">Sistema</p>
+      <h3 class="mb-2">{{ system.name }} <span class="text-body-secondary">v{{ system.version }}</span></h3>
+      <p class="mb-0">Defina a linha de base aprovada para liberar o acompanhamento operacional.</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge text-bg-dark">{{ system.bpx_criticality|upper }}</span>
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-5">
+      <form method="post" class="panel-card h-100">
+        <p class="eyebrow">Nova baseline</p>
+        <div class="mb-3">
+          <label class="form-label" for="metric_name">Metrica</label>
+          <input class="form-control" id="metric_name" name="metric_name" required>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="baseline_value">Valor baseline</label>
+            <input class="form-control" id="baseline_value" name="baseline_value" type="number" step="0.01" min="0" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="threshold_value">Limiar minimo</label>
+            <input class="form-control" id="threshold_value" name="threshold_value" type="number" step="0.01" min="0" required>
+          </div>
+        </div>
+        <div class="mb-3 mt-3">
+          <label class="form-label" for="evidence_source">Origem da evidencia</label>
+          <input class="form-control" id="evidence_source" name="evidence_source" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="approved_by">Aprovador</label>
+          <input class="form-control" id="approved_by" name="approved_by" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="notes">Observacoes</label>
+          <textarea class="form-control" id="notes" name="notes" rows="4"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Salvar baseline</button>
+      </form>
+    </div>
+    <div class="col-lg-7">
+      <div class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Historico de baseline</h3>
+          <a href="{{ url_for('inventory.detail_system', system_id=system.id) }}">Voltar ao sistema</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Metrica</th>
+                <th>Baseline</th>
+                <th>Limiar</th>
+                <th>Aprovador</th>
+                <th>Data</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for baseline in baselines %}
+                <tr>
+                  <td>{{ baseline.metric_name }}</td>
+                  <td>{{ '%.2f'|format(baseline.baseline_value) }}</td>
+                  <td>{{ '%.2f'|format(baseline.threshold_value) }}</td>
+                  <td>{{ baseline.approved_by }}</td>
+                  <td>{{ baseline.approved_at.strftime('%d/%m/%Y') }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-body-secondary">Nenhuma baseline registrada para este sistema.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

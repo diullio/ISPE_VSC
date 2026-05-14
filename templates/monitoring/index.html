@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Monitoramento | CSV IA BPx{% endblock %}
+{% block page_title %}Monitoramento Continuo{% endblock %}
+
+{% block content %}
+  <section class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <p class="eyebrow mb-1">Lifecycle management</p>
+        <h3 class="section-title mb-0">Ultimas medicoes operacionais</h3>
+      </div>
+      <a href="{{ url_for('monitoring.alerts') }}">Ver alertas</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Sistema</th>
+            <th>Metrica</th>
+            <th>Observado</th>
+            <th>Baseline</th>
+            <th>Desvio</th>
+            <th>Conclusao</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in records %}
+            <tr>
+              <td><a href="{{ url_for('monitoring.system_monitoring', system_id=record.system.id) }}">{{ record.system.name }}</a></td>
+              <td>{{ record.metric_name }}</td>
+              <td>{{ '%.2f'|format(record.observed_value) }}</td>
+              <td>{{ '%.2f'|format(record.baseline_value) }}</td>
+              <td>{{ '%.2f'|format(record.deviation_percent) }}%</td>
+              <td>{{ record.conclusion_label }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-body-secondary">Nenhuma medicao operacional registrada ainda.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

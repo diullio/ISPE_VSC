@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <title>Relatorio Consolidado BPx - {{ system.name }}</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 20mm 14mm 22mm;
+        @bottom-left {
+          content: "Gerado em {{ generated_at }}";
+          color: #6a6256;
+          font-size: 9px;
+        }
+        @bottom-right {
+          content: "Pagina " counter(page) " de " counter(pages);
+          color: #6a6256;
+          font-size: 9px;
+        }
+      }
+
+      :root {
+        --bg: #f4f0e8;
+        --surface: #fffdf8;
+        --surface-strong: #ebe3d5;
+        --line: #d8cdbd;
+        --text: #1c1b18;
+        --muted: #6a6256;
+        --accent: #0f5c4d;
+        --accent-soft: #d8ebe6;
+        --alert: #9d3c26;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #f7f2e9;
+        color: var(--text);
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 11px;
+        line-height: 1.5;
+        margin: 0;
+      }
+
+      .report-shell {
+        display: block;
+      }
+
+      .cover {
+        background: linear-gradient(135deg, #173f38, #0f5c4d 70%, #89b7ad 100%);
+        border-radius: 20px;
+        color: #f9f7f0;
+        min-height: 180px;
+        padding: 24px 28px;
+        margin-bottom: 22px;
+      }
+
+      .cover h1 {
+        font-family: "IBM Plex Serif", Georgia, serif;
+        font-size: 28px;
+        line-height: 1.15;
+        margin: 0 0 10px;
+        max-width: 520px;
+      }
+
+      .cover p {
+        margin: 0 0 6px;
+      }
+
+      .eyebrow {
+        color: rgba(249, 247, 240, 0.78);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+
+      .metric-grid {
+        display: table;
+        table-layout: fixed;
+        width: 100%;
+        border-spacing: 10px 0;
+        margin: 0 -10px 18px;
+      }
+
+      .metric-card {
+        display: table-cell;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        vertical-align: top;
+      }
+
+      .metric-card strong {
+        display: block;
+        font-size: 22px;
+        margin-top: 6px;
+      }
+
+      .metric-card span {
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .section {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        margin-bottom: 18px;
+        padding: 18px;
+        page-break-inside: avoid;
+      }
+
+      .section-header {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .section-title {
+        font-family: "IBM Plex Serif", Georgia, serif;
+        font-size: 18px;
+        margin: 0;
+      }
+
+      .section-note {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .two-column {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        border-spacing: 14px 0;
+        margin: 0 -14px 18px;
+      }
+
+      .two-column > .col {
+        display: table-cell;
+        vertical-align: top;
+        width: 50%;
+      }
+
+      .info-block p {
+        margin: 0 0 8px;
+      }
+
+      .badge-row {
+        margin-top: 14px;
+      }
+
+      .badge {
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        display: inline-block;
+        font-size: 10px;
+        margin-right: 6px;
+        padding: 5px 10px;
+      }
+
+      table {
+        border-collapse: collapse;
+        table-layout: fixed;
+        width: 100%;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 8px;
+        text-align: left;
+        vertical-align: top;
+        word-break: break-word;
+      }
+
+      th {
+        background: var(--accent-soft);
+        color: var(--text);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      td {
+        font-size: 10px;
+      }
+
+      .summary-table td:first-child,
+      .summary-table th:first-child {
+        width: 18%;
+      }
+
+      .wide-table th:nth-child(1) { width: 20%; }
+      .wide-table th:nth-child(2) { width: 8%; }
+      .wide-table th:nth-child(3) { width: 10%; }
+      .wide-table th:nth-child(4) { width: 10%; }
+      .wide-table th:nth-child(5) { width: 52%; }
+
+      .evidence-table th:nth-child(1) { width: 18%; }
+      .evidence-table th:nth-child(2) { width: 12%; }
+      .evidence-table th:nth-child(3) { width: 17%; }
+      .evidence-table th:nth-child(4) { width: 13%; }
+      .evidence-table th:nth-child(5) { width: 40%; }
+
+      .audit-table th:nth-child(1) { width: 17%; }
+      .audit-table th:nth-child(2) { width: 12%; }
+      .audit-table th:nth-child(3) { width: 10%; }
+      .audit-table th:nth-child(4) { width: 61%; }
+
+      .pill {
+        border-radius: 999px;
+        color: #0f5c4d;
+        display: inline-block;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 3px 8px;
+        text-transform: uppercase;
+        background: #e6f1ee;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="report-shell">
+      <section class="cover">
+        <div class="eyebrow">Relatorio Executivo BPx</div>
+        <h1>{{ system.name }} <span class="muted">v{{ system.version }}</span></h1>
+        <p>Dono do sistema: {{ system.owner }}</p>
+        <p>Uso pretendido: {{ system.intended_use }}</p>
+        <div class="badge-row">
+          <span class="badge">Criticidade {{ system.bpx_criticality|upper }}</span>
+          <span class="badge">Status {{ system.status_label }}</span>
+          <span class="badge">Atualizado em {{ generated_at }}</span>
+        </div>
+      </section>
+
+      <section class="metric-grid">
+        <article class="metric-card">
+          <span>Riscos altos</span>
+          <strong>{{ system.open_high_risks }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Alertas abertos</span>
+          <strong>{{ system.active_alerts }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Itens FMEA</span>
+          <strong>{{ fmea_items|length }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Evidencias</span>
+          <strong>{{ evidences|length }}</strong>
+        </article>
+      </section>
+
+      <section class="two-column">
+        <div class="col">
+          <section class="section info-block">
+            <div class="section-header">
+              <h2 class="section-title">Resumo Regulatorio</h2>
+            </div>
+            <p><strong>Algoritmo:</strong> {{ system.algorithm_type }}</p>
+            <p><strong>Natureza da saida:</strong> {{ system.output_nature }}</p>
+            <p><strong>Autonomia:</strong> {{ system.autonomy_level }}</p>
+            <p><strong>Limitacoes:</strong> {{ system.limitations }}</p>
+          </section>
+        </div>
+        <div class="col">
+          <section class="section info-block">
+            <div class="section-header">
+              <h2 class="section-title">Baseline Ativa</h2>
+            </div>
+            {% if baseline %}
+              <p><strong>Metrica:</strong> {{ baseline.metric_name }}</p>
+              <p><strong>Valor baseline:</strong> {{ '%.2f'|format(baseline.baseline_value) }}</p>
+              <p><strong>Limiar minimo:</strong> {{ '%.2f'|format(baseline.threshold_value) }}</p>
+              <p><strong>Aprovador:</strong> {{ baseline.approved_by }}</p>
+              <p><strong>Origem:</strong> {{ baseline.evidence_source }}</p>
+            {% else %}
+              <p class="muted">Sem baseline cadastrada.</p>
+            {% endif %}
+          </section>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">Analises FMEA</h2>
+          <span class="section-note">{{ fmea_items|length }} item(ns)</span>
+        </div>
+        <table class="wide-table">
+          <thead>
+            <tr>
+              <th>Modo de falha</th>
+              <th>RPN</th>
+              <th>Classe</th>
+              <th>Status</th>
+              <th>Mitigacao</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in fmea_items %}
+              <tr>
+                <td>{{ item.failure_mode }}</td>
+                <td>{{ item.rpn }}</td>
+                <td><span class="pill">{{ item.risk_class_label }}</span></td>
+                <td>{{ item.status_label }}</td>
+                <td>{{ item.mitigation_actions }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="muted">Nenhum item FMEA registrado.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="two-column">
+        <div class="col">
+          <section class="section">
+            <div class="section-header">
+              <h2 class="section-title">Monitoramento</h2>
+              <span class="section-note">{{ monitoring_records|length }} medicao(oes)</span>
+            </div>
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>Metrica</th>
+                  <th>Observado</th>
+                  <th>Desvio</th>
+                  <th>Conclusao</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in monitoring_records %}
+                  <tr>
+                    <td>{{ record.metric_name }}</td>
+                    <td>{{ '%.2f'|format(record.observed_value) }}</td>
+                    <td>{{ '%.2f'|format(record.deviation_percent) }}%</td>
+                    <td>{{ record.conclusion_label }}</td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="4" class="muted">Sem medicoes registradas.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </section>
+        </div>
+        <div class="col">
+          <section class="section">
+            <div class="section-header">
+              <h2 class="section-title">Alertas</h2>
+              <span class="section-note">{{ alerts|length }} item(ns)</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Severidade</th>
+                  <th>Titulo</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for alert in alerts %}
+                  <tr>
+                    <td>{{ alert.severity_label }}</td>
+                    <td>{{ alert.title }}<br><span class="muted">{{ alert.recommended_action }}</span></td>
+                    <td>{{ alert.status_label }}</td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="3" class="muted">Sem alertas para este sistema.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+
+      <section class="section page-break">
+        <div class="section-header">
+          <h2 class="section-title">Evidencias XAI Documentais</h2>
+          <span class="section-note">{{ evidences|length }} anexo(s)</span>
+        </div>
+        <table class="evidence-table">
+          <thead>
+            <tr>
+              <th>Titulo</th>
+              <th>Tecnica</th>
+              <th>Arquivo</th>
+              <th>Responsavel</th>
+              <th>Resumo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for evidence in evidences %}
+              <tr>
+                <td>{{ evidence.title }}</td>
+                <td>{{ evidence.technique_label }}</td>
+                <td>{{ evidence.original_filename }}</td>
+                <td>{{ evidence.uploaded_by }}</td>
+                <td>{{ evidence.summary or '-' }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="muted">Nenhuma evidencia anexada.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title">Auditoria Recente</h2>
+          <span class="section-note">{{ audit_events|length }} evento(s)</span>
+        </div>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Entidade</th>
+              <th>Acao</th>
+              <th>Resumo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in audit_events %}
+              <tr>
+                <td>{{ event.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ event.entity_type }}</td>
+                <td>{{ event.action }}</td>
+                <td>{{ event.summary }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4" class="muted">Nenhum evento de auditoria encontrado.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </body>
+</html>

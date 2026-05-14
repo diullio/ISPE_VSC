@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ system.name }} | CSV IA BPx{% endblock %}
+{% block page_title %}Detalhe do Sistema{% endblock %}
+
+{% block content %}
+  <section class="system-hero mb-4">
+    <div>
+      <p class="eyebrow mb-1">Sistema monitorado</p>
+      <h3 class="mb-2">{{ system.name }} <span class="text-body-secondary">v{{ system.version }}</span></h3>
+      <p class="mb-0">Dono: {{ system.owner }}</p>
+    </div>
+    <div class="hero-badges">
+      <span class="badge text-bg-dark">{{ system.bpx_criticality|upper }}</span>
+      <span class="badge text-bg-secondary">{{ system.status_label }}</span>
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel-card h-100">
+        <h3 class="section-title">Resumo</h3>
+        <dl class="detail-grid">
+          <div>
+            <dt>Algoritmo</dt>
+            <dd>{{ system.algorithm_type }}</dd>
+          </div>
+          <div>
+            <dt>Natureza da saida</dt>
+            <dd>{{ system.output_nature }}</dd>
+          </div>
+          <div>
+            <dt>Autonomia</dt>
+            <dd>{{ system.autonomy_level }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{{ system.status_label }}</dd>
+          </div>
+          <div>
+            <dt>Baseline ativa</dt>
+            <dd>
+              {% if system.active_baseline %}
+                {{ system.active_baseline.metric_name }} ({{ '%.2f'|format(system.active_baseline.baseline_value) }})
+              {% else %}
+                Nao cadastrada
+              {% endif %}
+            </dd>
+          </div>
+          <div>
+            <dt>Riscos altos abertos</dt>
+            <dd>{{ system.open_high_risks }}</dd>
+          </div>
+          <div>
+            <dt>Uso pretendido</dt>
+            <dd>{{ system.intended_use }}</dd>
+          </div>
+          <div>
+            <dt>Limitacoes</dt>
+            <dd>{{ system.limitations }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel-card h-100">
+        <h3 class="section-title">Leitura de conformidade</h3>
+        <p class="text-body-secondary">{{ system.compliance_notes or 'Sem observacoes.' }}</p>
+        <hr>
+        <p class="mb-2"><strong>Baseline:</strong> {{ 'Configurada' if system.active_baseline else 'Pendente' }}</p>
+        <p class="mb-2"><strong>Itens FMEA:</strong> {{ system.fmea_items|length }}</p>
+        <p class="mb-2"><strong>Alertas abertos:</strong> {{ system.active_alerts }}</p>
+        <p class="mb-2"><strong>Evidencias:</strong> {{ system.evidence_records|length }}</p>
+        <div class="d-grid gap-2 mt-4">
+          <a class="btn btn-outline-primary" href="{{ url_for('inventory.manage_baseline', system_id=system.id) }}">Gerenciar baseline</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('fmea.list_system_fmea', system_id=system.id) }}">Abrir FMEA</a>
+          <a class="btn btn-primary" href="{{ url_for('fmea.create_fmea', system_id=system.id) }}">Nova analise FMEA</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('monitoring.system_monitoring', system_id=system.id) }}">Abrir monitoramento</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('xai.manage_evidences', system_id=system.id) }}">Gerenciar evidencias</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('audit.system_report', system_id=system.id) }}">Gerar relatorio</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('audit.audit_log', system_id=system.id) }}">Ver auditoria</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
